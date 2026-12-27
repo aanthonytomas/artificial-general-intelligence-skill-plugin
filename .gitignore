@@ -1,0 +1,4 @@
+# Test results and the generated copy of the cases
+tests/results/
+plugins/*/evals/results/
+tests/control-plugin/evals/
