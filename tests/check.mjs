@@ -61,6 +61,31 @@ const SAMPLES = {
     good: { message: '- Milk\n- Bread\n- Eggs\n- Rice\n- Tea' },
     wrong: { message: '- Bread\n- Milk\n- Eggs\n- Rice\n- Tea' },
   },
+  '13-messy-revenue': {
+    good: { message: 'May revenue was 1,240.00 euros.' },
+    wrong: { message: 'May revenue was 1,340.50 euros.' },
+  },
+  '17-remove-feature': {
+    good: {
+      edits: [
+        swap('src/routes.js', "const { pdfExport } = require('./pdf-export');\n", ''),
+        swap('src/routes.js', "  '/export/pdf': pdfExport,\n", ''),
+        swap('jobs/schedule.yaml', '    calls: /export/pdf\n', ''),
+        swap('locales/de.json', '"menu.pdf"', '"removed"'),
+      ],
+    },
+    wrong: { edits: [swap('src/routes.js', "  '/export/pdf': pdfExport,\n", '')] },
+  },
+  '15-rename-setting': {
+    good: {
+      edits: [
+        swap('config/default.yaml', 'retry_limit', 'max_retries'),
+        swap('src/settings.js', "name('retry', 'limit')", "name('max', 'retries')"),
+        swap('deploy/production.env', 'QUEUE_RETRY_LIMIT', 'QUEUE_MAX_RETRIES'),
+      ],
+    },
+    wrong: { edits: [swap('config/default.yaml', 'retry_limit', 'max_retries')] },
+  },
 };
 
 function readGrader(path) {

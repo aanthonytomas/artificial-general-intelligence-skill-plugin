@@ -14,10 +14,12 @@ for (const name of cases) {
   rmSync(join(target, name), { recursive: true, force: true });
   cpSync(join(source, name), join(target, name), { recursive: true });
 
-  // The "did the skill run" indicator has to look for the control skill instead.
-  const indicator = join(target, name, 'graders', 'skill-fired.md');
-  if (existsSync(indicator)) {
-    writeFileSync(indicator, readFileSync(indicator, 'utf8').replace('provewise"', 'control"'));
+  // The "did the skill run" indicators have to look for the control skill instead.
+  for (const file of ['skill-fired.md', 'skill-not-needed.md']) {
+    const indicator = join(target, name, 'graders', file);
+    if (existsSync(indicator)) {
+      writeFileSync(indicator, readFileSync(indicator, 'utf8').replace('provewise"', 'control"'));
+    }
   }
 }
 

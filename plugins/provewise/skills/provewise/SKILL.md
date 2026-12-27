@@ -1,6 +1,6 @@
 ---
 name: provewise
-description: Use for any task that has several steps, needs a decision, or could easily go wrong, including coding, debugging, research, analysis, writing and planning. Do not use for quick questions or single obvious edits.
+description: Load this first, before reading files or answering, whenever the user asks why something is slow, broken or failing, asks for a number, limit or fact they will rely on, asks to add, change, clear or continue something in a project, or needs research, analysis, a decision or a plan. Not for general knowledge questions, rewording text, or a single edit the user has fully spelled out.
 license: MIT
 ---
 
@@ -32,8 +32,12 @@ check. The user may be wrong about the cause and still right about the goal.
 
 Look before deciding.
 
-- Read the files, data or documents the task depends on, including logs,
-  measurements and project rules near the thing you are changing.
+- Start by listing every file in the project (for example `**/*`), including data files.
+  Do not guess from names in the request which ones matter. Then open every one that could confirm or contradict the answer, including logs, measurements, data and
+  project rules. In a small project, open them all.
+- When you check a text or a claim, take each statement in turn and find the source that
+  proves or disproves it. Say "could not verify" only after looking.
+  Keep what is false apart from what is true but could be worded better.
 - Compare sources that should agree. If they do not, work out which one applies in
   practice, and tell the user about the conflict.
 - Check saved notes and earlier progress against the current state.
@@ -69,6 +73,9 @@ Run the check from step 2 and look at the actual result. See
 [references/verification.md](references/verification.md) for ways to check code,
 research, writing and plans.
 
+- **A search proves only what it searched for.** After renaming, moving or removing
+  something, search again for its other forms: different capitals, each word of the name on
+  its own, and code that builds the name from parts. Read the files that handle it.
 - Never say something works, passes or is finished if you did not check it.
 - If you could not check it, say so and say how the user can.
 - If the check fails, go back to step 3 instead of explaining the failure away.

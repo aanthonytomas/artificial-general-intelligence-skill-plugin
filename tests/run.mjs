@@ -7,8 +7,10 @@
 // Options: --runs 3 (default 1)   --model sonnet (default haiku)   --dry-run
 //
 // It checks your plan before every case and stops if a run could cost money.
-// Finished cases are saved, so run the same command later to continue.
+// Finished cases are saved, so run the same command later to continue. Saved
+// results are used only while the skill and the cases stay the same.
 import { execSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -78,11 +80,26 @@ function readResult(path) {
   return result.partial ? null : result;
 }
 
-if (mode !== 'provewise') execSync('node tests/sync-control.mjs', { cwd: ROOT, stdio: 'inherit' });
+// Changes whenever a skill, agent or test case in the plugin changes.
+function fingerprint(plugin) {
+  const hash = createHash('sha256');
+  const files = readdirSync(join(ROOT, plugin), { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile() && !/^(README|LICENSE)/.test(entry.name))
+    .map((entry) => join(entry.parentPath, entry.name))
+    .filter((path) => !/[\\/]results[\\/]/.test(path.slice(ROOT.length)))
+    .sort();
+  for (const path of files) hash.update(path.slice(ROOT.length).replaceAll('\\', '/')).update(readFileSync(path));
+  return hash.digest('hex').slice(0, 8);
+}
+
+const resultsDir = (name, plugin) => `tests/results/${name}-${model}-${runs}x-${fingerprint(plugin)}`;
+
+execSync('node tests/sync-control.mjs', { cwd: ROOT, stdio: 'inherit' });
 
 const evals = join(ROOT, plan.plugin, 'evals');
 const cases = plan.only ?? readdirSync(evals).filter((name) => existsSync(join(evals, name, 'prompt.md')));
-const outDir = `tests/results/${mode}-${model}-${runs}x`;
+const outDir = resultsDir(mode, plan.plugin);
+const baselineDir = mode === 'provewise' ? resultsDir('control', PLANS.control.plugin) : outDir;
 
 for (const name of cases) {
   const out = `${outDir}/${name}`;
@@ -99,7 +116,7 @@ for (const name of cases) {
   const started = Date.now();
   try {
     claude([
-      'plugin eval', plan.plugin, `--case ${name}`, `--runs ${runs}`, '-j 2', `--ablation ${plan.ablation}`,
+      'plugin eval', plan.plugin, `--case ${name}`, `--runs ${runs}`, '-j 4', `--ablation ${plan.ablation}`,
       `--model ${model}`, '--judge-model haiku', '--scaffold', '--trust-plugin', '--no-publish',
       `--max-cost-usd ${CASE_BRAKE_USD}`, `--output-dir ${out}`, '--allow-tools Write Edit',
     ].join(' '));
@@ -110,15 +127,16 @@ for (const name of cases) {
   console.log(`done    ${name} (${Math.round((Date.now() - started) / 1000)} s, plan was at ${used}%)`);
 }
 
-// A run passes only if every scored grader passes. "skill-fired" only shows
-// whether the skill was used, so it never counts.
+// "skill-fired" and "skill-not-needed" only show whether the skill was used.
+const isIndicator = (grader) => grader.name.startsWith('skill-');
+
+// A run passes only if every scored grader passes.
 function countPasses(armRuns = []) {
-  const passed = armRuns.filter((run) => !run.error && run.graders.every((g) => g.passed || g.name === 'skill-fired'));
+  const passed = armRuns.filter((run) => !run.error && run.graders.every((g) => g.passed || isIndicator(g)));
   return { passed: passed.length, total: armRuns.length };
 }
 
 function summarize() {
-  const baselineDir = mode === 'provewise' ? `tests/results/control-${model}-${runs}x` : outDir;
   const totals = {};
   const add = (label, { passed, total }) => {
     if (!total) return '-';
@@ -137,8 +155,8 @@ function summarize() {
     const row = { case: name, 'no plugin': add('no plugin', countPasses(baseline?.cases[0].arms.without)) };
     row.control = add('control', countPasses(baseline?.cases[0].arms.with));
     if (mode === 'provewise') row.provewise = add('provewise', countPasses(result.cases[0].arms.with));
-    const fired = result.cases[0].arms.with.map((run) => run.graders.find((g) => g.name === 'skill-fired')).filter(Boolean);
-    row['skill used'] = fired.length ? `${fired.filter((g) => g.passed).length}/${fired.length}` : '-';
+    const used = result.cases[0].arms.with.map((run) => run.graders.find(isIndicator)).filter(Boolean);
+    row['skill used'] = `${used.filter((g) => g.passed === (g.name === 'skill-fired')).length}/${used.length}`;
     rows.push(row);
     listPrice += result.costUsd;
   }

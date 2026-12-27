@@ -10,8 +10,8 @@ Choose the strongest check that is practical. Those nearer the top of each list 
 4. Run the type checker, linter or build.
 5. If nothing can be run, trace one real input through the code and say that it was not run.
 
-Also search for other uses of anything you renamed, moved or removed. For speed problems,
-compare measurements taken before and after.
+For speed problems, compare measurements taken before and after. After a rename, check
+environment variables, configuration, documentation, saved data and names built from parts.
 
 ## Research and facts
 
