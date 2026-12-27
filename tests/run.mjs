@@ -5,6 +5,7 @@
 //   node tests/run.mjs provewise    Provewise only, compared with saved results
 //
 // Options: --runs 3 (default 1)   --model sonnet (default haiku)   --dry-run
+//          --only 20,21 (cases by number)
 //
 // It checks your plan before every case and stops if a run could cost money.
 // Finished cases are saved, so run the same command later to continue. Saved
@@ -97,7 +98,10 @@ const resultsDir = (name, plugin) => `tests/results/${name}-${model}-${runs}x-${
 execSync('node tests/sync-control.mjs', { cwd: ROOT, stdio: 'inherit' });
 
 const evals = join(ROOT, plan.plugin, 'evals');
-const cases = plan.only ?? readdirSync(evals).filter((name) => existsSync(join(evals, name, 'prompt.md')));
+const only = option('--only', '').split(',').filter(Boolean);
+const cases = (plan.only ?? readdirSync(evals).filter((name) => existsSync(join(evals, name, 'prompt.md'))))
+  .filter((name) => !only.length || only.includes(name.slice(0, 2)));
+if (!cases.length) stop('no case has that number. Example: --only 20,21');
 const outDir = resultsDir(mode, plan.plugin);
 const baselineDir = mode === 'provewise' ? resultsDir('control', PLANS.control.plugin) : outDir;
 

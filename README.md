@@ -4,7 +4,7 @@
 
 [![An AI is told that the database makes an export slow. It reads the project, measures, and finds that the database takes 0.42 of 5.06 seconds. After its fix, the export takes 0.61 seconds.](docs/preview.gif)](https://github.com/aanthonytomas/artificial-general-intelligence-skill-plugin/releases/download/v0.2.0/provewise-promo.mp4)
 
-**Videos with sound:** [the short version](https://github.com/aanthonytomas/artificial-general-intelligence-skill-plugin/releases/download/v0.2.0/provewise-promo.mp4) (35 seconds) and [the full demo](https://github.com/aanthonytomas/artificial-general-intelligence-skill-plugin/releases/download/v0.2.0/provewise-demo.mp4) (84 seconds). To try the same task yourself, use the [demo project](demo/slow-export/README.md).
+**Videos with sound:** [the short version](https://github.com/aanthonytomas/artificial-general-intelligence-skill-plugin/releases/download/v0.2.0/provewise-promo.mp4) (35 seconds, 5 MB) and [the full demo](https://github.com/aanthonytomas/artificial-general-intelligence-skill-plugin/releases/download/v0.2.0/provewise-demo.mp4) (84 seconds, 6 MB). GitHub downloads them instead of playing them here. To try the same task yourself, use the [demo project](demo/slow-export/README.md).
 
 ## Install
 
@@ -127,18 +127,19 @@ codex plugin add provewise-repo-growth@provewise
 
 ## Does it work?
 
-**Yes on Claude Haiku. On Claude Sonnet, the tests show no clear gain.** Each version did the same 19 tasks:
+**Yes on Claude Haiku. On Claude Sonnet, the tests show no clear gain.** Each version did the same tasks, 23 on Haiku and 19 on Sonnet:
 
 | Runs passed | No plugin | One-sentence prompt | Provewise |
 |---|---|---|---|
-| Claude Haiku, 3 runs per task | 44 of 57 (77%) | 46 of 57 (81%) | **57 of 57 (100%)** |
+| Claude Haiku, 3 runs per task | 53 of 69 (77%) | 55 of 69 (80%) | **66 of 69 (96%)** |
 | Claude Sonnet, 1 run per task | 18 of 19 | 18 of 19 | 19 of 19 |
 
 - **Where it helped:** tasks where the answer depends on a file the user did not mention.
+- **Where it failed:** in one task it did not start by itself, and the AI never opened the files. Called by name, it got the same task right. The four newest tasks showed no difference between the versions.
 - **What it cost:** on Haiku, 2 to 3 seconds more per task, and about 20% more usage on tasks that were not simple.
-- **What to keep in mind:** these are small tasks written by the makers of Provewise. Codex was not scored.
+- **What to keep in mind:** these are small tasks written by the makers of Provewise. Codex was not scored. The videos show the first 19 tasks only.
 
-See [the full results and their limits](tests/RESULTS.md), and [the 19 test cases, and how to run them without paid credit](plugins/provewise/evals/README.md).
+See [the full results and their limits](tests/RESULTS.md), and [the 23 test cases, and how to run them without paid credit](plugins/provewise/evals/README.md).
 
 ## Update or remove
 

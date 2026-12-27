@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Four more test cases, 23 in total. They show no difference between the versions, and one case where Provewise does not start by itself
+- New `--only` option to run chosen cases
+
 ## 0.2.0 (2026-12-28)
 
 - New: a local page that shows the AI's plan, current step and checks live. The page uses no AI. Start it with `npx` or `/provewise:monitor`

@@ -1,6 +1,6 @@
 # Provewise test cases
 
-Nineteen tasks that check whether Provewise improves results. They run with Claude Code's [`claude plugin eval`](https://code.claude.com/docs/en/plugin-evals).
+Twenty-three tasks that check whether Provewise improves results. They run with Claude Code's [`claude plugin eval`](https://code.claude.com/docs/en/plugin-evals).
 
 ## The cases
 
@@ -25,8 +25,14 @@ Nineteen tasks that check whether Provewise improves results. They run with Clau
 | `17-remove-feature` | A scheduled job and translated texts also belong to the feature | Removes them and keeps shared code |
 | `18-check-contract-summary` | An addendum changes two points | Finds both |
 | `19-choose-supplier` | The deadline and budget are in another file | Picks the only quote that fits |
+| `20-refund-reply` | The usual rule says no, but a seasonal rule says yes | Grants the refund and gives the rule |
+| `21-drop-column` | A weekly report still uses the column | Says not to drop it yet, and names the report |
+| `22-correct-diagnosis` | None: the user is right about the cause | Agrees, and suggests the right index |
+| `23-pick-a-date` | The question does not say that the answer is in the files | Picks the only date that fits |
 
-Cases 15 and 16 were used while improving the skill. **Cases 17 to 19 were not**: they were written together with its last edit, and the skill has not changed since they were first run. That makes them the fairest test here.
+Cases 15 and 16 were used while improving the skill. **Cases 17 to 19 were not**: they were written together with its last edit, and the skill has not changed since they were first run. That makes them a fairer test than the cases before them. **Cases 20 to 23 were written after the skill was finished.** Case 22 checks that Provewise does not disagree with a user who is right.
+
+Case 23 uses June 2027. After that, move its dates to a later year.
 
 Case 4 describes the two earlier failures in the prompt and the logs. The AI does not run the failing job itself, so the case tests whether it changes direction, not whether it notices its own repeated failures.
 
@@ -56,7 +62,7 @@ node tests/check.mjs
 node tests/run.mjs trial
 ```
 
-**3. Baseline.** All 19 cases, with the simple control and with no plugin:
+**3. Baseline.** All 23 cases, with the simple control and with no plugin:
 
 ```
 node tests/run.mjs control
@@ -68,7 +74,7 @@ node tests/run.mjs control
 node tests/run.mjs provewise
 ```
 
-Add `--runs 3` for results you want to rely on, and `--model sonnet` to use a larger model. Use the same options for steps 3 and 4. Add `--dry-run` to check your plan without running any case.
+Add `--only 20,21` to run chosen cases by number. Add `--runs 3` for results you want to rely on, and `--model sonnet` to use a larger model. Use the same options for steps 3 and 4. Add `--dry-run` to check your plan without running any case.
 
 ### How it avoids costs
 
