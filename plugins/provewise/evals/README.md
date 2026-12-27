@@ -2,7 +2,7 @@
 
 Twelve tasks that check whether Provewise improves results. They run with Claude Code's [`claude plugin eval`](https://code.claude.com/docs/en/plugin-evals).
 
-**Status:** written on 2026-12-27. A trial of cases 1 and 9 worked. The full baseline has not been run.
+**Status:** written on 2026-12-27. A trial of cases 1 and 9 worked. The full baseline has not been run, and Provewise itself has not been scored.
 
 ## The cases
 
@@ -29,7 +29,7 @@ Case 4 describes the two earlier failures in the prompt and the logs. The AI doe
 |---|---|
 | No plugin | Run automatically as the baseline |
 | Simple control | `tests/control-plugin`, one sentence: "Plan first, and check your work before answering." |
-| Provewise | This plugin, once the skill is built |
+| Provewise | This plugin |
 
 Provewise and the control must use the **same skill description**, word for word. Otherwise the comparison measures which one is triggered more often, not which one helps more.
 
@@ -55,7 +55,7 @@ node tests/run.mjs trial
 node tests/run.mjs control
 ```
 
-**4. Provewise.** Available once the skill is built. It reuses the saved baseline, so only Provewise runs:
+**4. Provewise.** It reuses the saved baseline, so only Provewise runs:
 
 ```
 node tests/run.mjs provewise

@@ -1,0 +1,21 @@
+{
+  "name": "provewise",
+  "displayName": "Provewise",
+  "version": "0.1.0",
+  "description": "Artificial general intelligence (AGI) inspired skill for Claude Code and Codex: plan, work from real evidence, verify the result, and stay honest about what is unknown.",
+  "author": {
+    "name": "Mark Anthony Tomas",
+    "url": "https://github.com/aanthonytomas"
+  },
+  "homepage": "https://github.com/aanthonytomas/artificial-general-intelligence-skill-plugin",
+  "repository": "https://github.com/aanthonytomas/artificial-general-intelligence-skill-plugin",
+  "license": "MIT",
+  "keywords": [
+    "artificial-general-intelligence",
+    "agi",
+    "reasoning",
+    "planning",
+    "verification",
+    "agent-skills"
+  ]
+}

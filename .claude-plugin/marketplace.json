@@ -1,0 +1,20 @@
+{
+  "name": "provewise",
+  "description": "AGI-inspired skills for Claude Code and Codex",
+  "owner": {
+    "name": "Mark Anthony Tomas",
+    "url": "https://github.com/aanthonytomas"
+  },
+  "plugins": [
+    {
+      "name": "provewise",
+      "source": "./plugins/provewise",
+      "description": "Artificial general intelligence (AGI) inspired skill for Claude Code and Codex: plan, work from real evidence, verify the result, and stay honest about what is unknown."
+    },
+    {
+      "name": "provewise-repo-growth",
+      "source": "./plugins/provewise-repo-growth",
+      "description": "Audit a GitHub repository and plan how to grow real users, contributors and stars, without spam or invented numbers. Optional add-on for Provewise."
+    }
+  ]
+}

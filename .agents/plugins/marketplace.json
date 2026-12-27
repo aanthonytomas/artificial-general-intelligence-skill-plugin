@@ -1,0 +1,32 @@
+{
+  "name": "provewise",
+  "interface": {
+    "displayName": "Provewise"
+  },
+  "plugins": [
+    {
+      "name": "provewise",
+      "source": {
+        "source": "local",
+        "path": "./plugins/provewise"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    },
+    {
+      "name": "provewise-repo-growth",
+      "source": {
+        "source": "local",
+        "path": "./plugins/provewise-repo-growth"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

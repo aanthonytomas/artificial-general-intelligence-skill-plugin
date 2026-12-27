@@ -1,13 +1,16 @@
 // Free check of the test cases. Never calls an AI model.
 // Builds each case's sample files, then confirms that its pattern graders accept
-// a correct answer and reject a wrong one.
+// a correct answer and reject a wrong one. It also confirms that the files used
+// to install Provewise in Claude Code and Codex agree with each other.
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const EVALS = join(dirname(fileURLToPath(import.meta.url)), '..', 'plugins', 'provewise', 'evals');
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const PLUGIN = join(ROOT, 'plugins', 'provewise');
+const EVALS = join(PLUGIN, 'evals');
 
 // On Windows, plain "bash" can be WSL, so prefer Git Bash.
 const GIT_BASH = 'C:/Program Files/Git/bin/bash.exe';
@@ -121,5 +124,29 @@ for (const name of cases) {
   problems += errors.length;
   console.log(`${errors.length ? 'FAIL' : 'ok  '} ${name}${errors.length ? `: ${errors.join('; ')}` : ''}`);
 }
-console.log(problems ? `\n${problems} problem(s) found` : `\nAll ${cases.length} cases passed the free check`);
+function checkPackaging() {
+  const json = (...path) => JSON.parse(readFileSync(join(...path), 'utf8'));
+  const description = (path) => readFileSync(path, 'utf8').match(/^description: (.+)$/m)?.[1];
+  const claude = json(PLUGIN, '.claude-plugin', 'plugin.json');
+  const codex = json(PLUGIN, 'plugin.json');
+  const claudeSource = json(ROOT, '.claude-plugin', 'marketplace.json').plugins[0].source;
+  const codexSource = json(ROOT, '.agents', 'plugins', 'marketplace.json').plugins[0].source.path;
+  const skill = description(join(PLUGIN, 'skills', 'provewise', 'SKILL.md'));
+  const control = description(join(ROOT, 'tests', 'control-plugin', 'skills', 'control', 'SKILL.md'));
+
+  const errors = [];
+  for (const key of ['name', 'version', 'description']) {
+    if (claude[key] !== codex[key]) errors.push(`the Claude Code and Codex manifests have a different ${key}`);
+  }
+  for (const source of [claudeSource, codexSource]) {
+    if (!existsSync(join(ROOT, source, 'plugin.json'))) errors.push(`no plugin found at ${source}`);
+  }
+  if (!skill || skill !== control) errors.push('Provewise and the control must have the same skill description');
+  return errors;
+}
+
+const packaging = checkPackaging();
+problems += packaging.length;
+console.log(`${packaging.length ? 'FAIL' : 'ok  '} packaging${packaging.length ? `: ${packaging.join('; ')}` : ''}`);
+console.log(problems ? `\n${problems} problem(s) found` : `\nAll ${cases.length} cases and the packaging passed the free check`);
 process.exit(problems ? 1 : 0);
