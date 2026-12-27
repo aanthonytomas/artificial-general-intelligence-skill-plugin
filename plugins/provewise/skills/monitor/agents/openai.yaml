@@ -1,0 +1,6 @@
+interface:
+  display_name: "Provewise monitor"
+  short_description: "Watch the AI's plan and progress on a local page"
+
+policy:
+  allow_implicit_invocation: false

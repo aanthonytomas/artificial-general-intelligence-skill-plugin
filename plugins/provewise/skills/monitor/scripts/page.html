@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Provewise monitor</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='1' y='9' width='3' height='3' fill='%233c7a99'/%3E%3Crect x='6' y='6' width='3' height='6' fill='%23a26a00'/%3E%3Crect x='11' y='2' width='3' height='10' fill='%231e7a4c'/%3E%3C/svg%3E">
+<style nonce="{{nonce}}">
+:root {
+  color-scheme: light dark;
+  --film: #e6edf0; --ink: #12303b; --soft: #48616c; --line: #b9c9d0; --field: #f5f9fa;
+  --look: #2f7293; --change: #986200; --check: #1b7547; --other: #556972; --fail: #b0212c;
+  --sign: Bahnschrift, "DIN Alternate", "Avenir Next Condensed", "Roboto Condensed", system-ui, sans-serif;
+  --text: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --film: #0f242c; --ink: #dfeaee; --soft: #9db4bd; --line: #2f4a55; --field: #17323c;
+    --look: #7cb9d8; --change: #e3ab42; --check: #62c790; --other: #8ba1aa; --fail: #ff9490;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--film); color: var(--ink); font: 16px/1.5 var(--text); }
+.page { max-width: 1240px; margin: 0 auto; padding: 20px 32px 40px; }
+:focus-visible { outline: 3px solid var(--look); outline-offset: 2px; }
+[hidden] { display: none !important; }
+
+.bar { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; }
+.bar b { font: 600 17px var(--sign); margin-right: auto; }
+.bar label { display: flex; align-items: center; gap: 8px; color: var(--soft); font-size: 14px; min-width: 0; }
+select { font: 14px var(--text); color: var(--ink); background: var(--field); border: 1px solid var(--line); border-radius: 4px; padding: 6px 8px; max-width: min(340px, 62vw); }
+
+.now { margin: 44px 0 36px; }
+.state { display: flex; align-items: center; gap: 9px; margin: 0; color: var(--soft); }
+.lamp { width: 10px; height: 10px; border-radius: 50%; background: var(--other); flex: none; }
+.working .lamp { background: var(--check); animation: breathe 2s ease-in-out infinite; }
+.asking .lamp { background: var(--change); }
+.failed .lamp { background: var(--fail); }
+@keyframes breathe { 50% { opacity: .3; } }
+h1 { font: 600 clamp(28px, 4.6vw, 52px)/1.12 var(--sign); margin: 6px 0 14px; max-width: 26ch; overflow-wrap: anywhere; }
+.asked { margin: 0; max-width: 75ch; color: var(--soft); white-space: pre-wrap; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+
+.trace { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 16px; }
+.lanes { display: grid; grid-template-rows: repeat(4, 30px); font-size: 14px; }
+.lanes span { align-self: center; }
+.lanes .look { color: var(--look); } .lanes .change { color: var(--change); }
+.lanes .check { color: var(--check); } .lanes .other { color: var(--other); }
+canvas { width: 100%; height: 120px; display: block; }
+.sum { margin: 14px 0 0; max-width: 80ch; }
+.sum strong { color: var(--change); font-weight: 600; }
+
+.cols { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; margin-top: 44px; }
+h2 { font: 600 22px/1.2 var(--sign); margin: 0 0 14px; display: flex; gap: 12px; align-items: baseline; }
+h2 small { font: 14px var(--text); color: var(--soft); }
+ol { list-style: none; margin: 0; padding: 0; }
+.plan li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; padding: 7px 0; overflow-wrap: anywhere; }
+.plan svg { width: 20px; height: 20px; margin-top: 2px; fill: none; stroke: var(--other); stroke-width: 2; }
+.plan .completed { color: var(--soft); } .plan .completed svg { stroke: var(--check); }
+.plan .in_progress { font-weight: 600; } .plan .in_progress svg { stroke: var(--look); }
+.empty { color: var(--soft); margin: 0; max-width: 46ch; }
+.empty code { color: var(--ink); overflow-wrap: anywhere; }
+code { font: .92em ui-monospace, "Cascadia Mono", Consolas, monospace; }
+details { margin-top: 14px; } summary { cursor: pointer; }
+.doc { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 420px; overflow: auto; background: var(--field); padding: 14px; margin: 10px 0 0; font: 14px/1.55 var(--text); }
+
+.log { max-height: 640px; overflow: auto; }
+.log li { display: grid; grid-template-columns: 62px 10px minmax(0, 1fr) auto; gap: 12px; padding: 6px 4px 6px 0; align-items: baseline; }
+.log time, .log .ms { color: var(--soft); font-size: 13px; font-variant-numeric: tabular-nums; }
+.log i { width: 10px; height: 10px; background: var(--other); }
+.log .look i { background: var(--look); } .log .change i { background: var(--change); } .log .check i { background: var(--check); }
+.log .bad i { background: var(--fail); } .log .bad .ms { color: var(--fail); }
+.log p { margin: 0; overflow-wrap: anywhere; }
+.log .said p { white-space: pre-wrap; background: var(--field); padding: 10px 14px; border-radius: 2px 12px 12px 12px; max-width: 72ch; }
+.log .said i { visibility: hidden; }
+footer { margin-top: 44px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--soft); font-size: 14px; display: flex; flex-wrap: wrap; gap: 6px 28px; }
+footer p { margin: 0; } footer p:first-child { margin-right: auto; }
+.trouble { background: var(--field); border-left: 4px solid var(--fail); padding: 10px 14px; margin: 18px 0 0; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+@media (max-width: 820px) {
+  .page { padding: 16px 16px 32px; } .now { margin: 28px 0; }
+  .cols { grid-template-columns: minmax(0, 1fr); gap: 36px; }
+  .bar b { width: 100%; } .bar label { width: 100%; } .bar select { flex: 1; min-width: 0; max-width: none; }
+  .log li { grid-template-columns: 10px minmax(0, 1fr) auto; } .log time { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .working .lamp { animation: none; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="bar">
+    <b>Provewise monitor</b>
+    <label>Session <select id="session"></select></label>
+    <label>Request <select id="request"></select></label>
+  </header>
+  <p class="trouble" id="trouble" role="alert" hidden></p>
+  <main id="main" hidden>
+    <section class="now" id="now">
+      <p class="state"><span class="lamp"></span><span id="state" role="status"></span></p>
+      <h1 id="doing"></h1>
+      <p class="asked" id="asked"></p>
+    </section>
+    <section aria-label="Timeline">
+      <div class="trace">
+        <div class="lanes" aria-hidden="true"><span class="check">Checks</span><span class="change">Changes</span><span class="look">Reading</span><span class="other">Other</span></div>
+        <canvas id="trace" role="img" aria-label="Steps in order, oldest on the left"></canvas>
+      </div>
+      <p class="sum" id="sum"></p>
+    </section>
+    <div class="cols">
+      <section>
+        <h2>Plan <small id="progress"></small></h2>
+        <ol class="plan" id="plan"></ol>
+        <p class="empty" id="noplan" hidden></p>
+        <details id="plandoc" hidden><summary>Read the full plan</summary><div class="doc" id="plantext" tabindex="0"></div></details>
+      </section>
+      <section>
+        <h2>Activity <small>newest first</small></h2>
+        <ol class="log" id="log" tabindex="0" aria-label="Activity, newest first"></ol>
+      </section>
+    </div>
+  </main>
+  <footer>
+    <p>Reads the session files on this computer. Uses no AI and sends nothing out.</p>
+    <p id="usage"></p>
+  </footer>
+</div>
+<script nonce="{{nonce}}">
+const $ = (id) => document.getElementById(id);
+const FOLLOW = '';
+if (location.hash.length > 1) {
+  sessionStorage.setItem('key', location.hash.slice(1));
+  history.replaceState(null, '', '/');
+}
+const key = sessionStorage.getItem('key');
+let data = null;
+let drawn = '';
+
+const make = (tag, props = {}, ...children) => {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children);
+  return node;
+};
+const plural = (count, word) => `${count.toLocaleString('en')} ${word}${count === 1 ? '' : 's'}`;
+const clock = (at) => new Date(at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });
+const span = (ms) => {
+  const seconds = Math.round(ms / 1000);
+  if (seconds < 60) return `${seconds} s`;
+  if (seconds < 3600) return `${Math.floor(seconds / 60)} min ${seconds % 60} s`;
+  return `${Math.floor(seconds / 3600)} h ${Math.floor((seconds % 3600) / 60)} min`;
+};
+
+// Shows **bold** and `code` as such. Everything else stays plain text.
+function rich(text) {
+  return text.split(/(\*\*[^*\n]+\*\*|`[^`\n]+`)/).map((part) => {
+    if (part.startsWith('**') && part.length > 4) return make('strong', { textContent: part.slice(2, -2) });
+    if (part.startsWith('`') && part.length > 2) return make('code', { textContent: part.slice(1, -1) });
+    return part;
+  });
+}
+
+function fill(select, options, value) {
+  const wanted = JSON.stringify(options);
+  if (select.dataset.options !== wanted && document.activeElement !== select) {
+    select.replaceChildren(...options.map(([id, text]) => make('option', { value: id, textContent: text })));
+    select.dataset.options = wanted;
+    select.value = value;
+  }
+}
+
+function trouble(text) {
+  $('trouble').hidden = !text;
+  if ($('trouble').textContent !== text) $('trouble').textContent = text;
+}
+
+function headline(view, latest) {
+  const { turn } = view;
+  const running = turn.items.filter((item) => item.status === 'running');
+  const current = running.at(-1);
+  const quiet = view.now - view.updated;
+  if (turn.ended) {
+    const states = {
+      done: ['done', 'Finished', latest ? 'Finished. Your turn.' : 'Finished'],
+      stopped: ['done', 'Stopped', 'Stopped before it finished'],
+      error: ['failed', 'Error', 'Stopped by an error'],
+    };
+    const [style, state, text] = states[turn.how] ?? states.done;
+    return [style, `${state} after ${span(turn.ended - turn.at)}`, text];
+  }
+  const time = span(view.now - turn.at);
+  if (current?.ask) return ['asking', `Waiting for you, ${time} in`, `${current.doing} ${current.target}`.trim()];
+  if (current) {
+    const waits = quiet > 30_000 ? '. If this seems stuck, it may be waiting for your permission' : '';
+    return ['working', `Working for ${time}${waits}`, `${current.doing} ${current.target}`.trim()];
+  }
+  if (quiet > 15 * 60_000) return ['done', `No activity for ${span(quiet)}`, 'Quiet. The session may be closed.'];
+  return ['working', `Working for ${time}`, 'Thinking'];
+}
+
+function summary(items) {
+  const files = new Set(items.filter((item) => item.kind === 'look' && item.file).map((item) => item.file));
+  const changes = items.filter((item) => item.kind === 'change' && item.status !== 'failed');
+  const checks = items.filter((item) => item.kind === 'check' && item.status !== 'running');
+  const failed = checks.filter((item) => item.status === 'failed').length;
+  const since = items.slice(items.findLastIndex((item) => item.kind === 'check') + 1).filter((item) => changes.includes(item)).length;
+  let text = `Opened ${plural(files.size, 'file')}, made ${plural(changes.length, 'change')} and ran ${plural(checks.length, 'check')}`;
+  if (checks.length === 1) text += failed ? ', which failed' : ', which passed';
+  else if (checks.length) text += failed ? `, ${failed} of which failed` : ', which all passed';
+  const nodes = [`${text}.`];
+  if (since) nodes.push(' ', make('strong', { textContent: `${plural(since, 'change')} not followed by a test, build or other check.` }));
+  return nodes;
+}
+
+const LANES = { check: 0, change: 1, look: 2, other: 3 };
+function drawTrace(items) {
+  const canvas = $('trace');
+  const width = canvas.clientWidth;
+  const height = 120;
+  const scale = devicePixelRatio || 1;
+  canvas.width = width * scale;
+  canvas.height = height * scale;
+  const pen = canvas.getContext('2d');
+  pen.scale(scale, scale);
+  const style = getComputedStyle(document.documentElement);
+  const color = (name) => style.getPropertyValue(`--${name}`).trim();
+  pen.fillStyle = color('line');
+  for (const lane of [0, 1, 2, 3]) pen.fillRect(0, lane * 30 + 25, width, 1);
+  const step = Math.max(7, Math.min(22, width / Math.max(items.length, 1)));
+  const shown = items.slice(-Math.floor(width / step));
+  shown.forEach((item, index) => {
+    const bad = item.status === 'failed';
+    const tall = item.kind === 'check' ? 22 : item.kind === 'change' ? 16 : item.kind === 'look' ? 10 : 5;
+    const base = LANES[item.kind] * 30 + 25;
+    pen.fillStyle = color(bad ? 'fail' : item.kind);
+    pen.globalAlpha = item.status === 'running' ? .45 : 1;
+    pen.fillRect(index * step, base - tall, step - 2, tall);
+    if (bad) { // A gap marks failure without relying on colour.
+      pen.fillStyle = color('film');
+      pen.fillRect(index * step, base - tall / 2 - 1.5, step - 2, 3);
+    }
+  });
+  pen.globalAlpha = 1;
+}
+
+const ICONS = {
+  completed: ['Done: ', 'M3 3h14v14H3z M6 10l3 3 5-6'],
+  in_progress: ['Now: ', 'M3 3h14v14H3z M8 6.5l5 3.5-5 3.5z'],
+  pending: ['To do: ', 'M3 3h14v14H3z'],
+};
+function icon(path) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 20 20');
+  svg.setAttribute('aria-hidden', 'true');
+  const shape = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  shape.setAttribute('d', path);
+  svg.append(shape);
+  return svg;
+}
+
+function drawPlan(turn, app) {
+  const steps = turn.plan;
+  const done = steps.filter((step) => step.status === 'completed').length;
+  $('progress').textContent = steps.length ? `${done} of ${steps.length} done` : '';
+  $('plan').replaceChildren(...steps.map((step) => {
+    const [label, path] = ICONS[step.status] ?? ICONS.pending;
+    return make('li', { className: step.status }, icon(path), make('span', {}, make('span', { className: 'sr', textContent: label }), ...rich(step.text)));
+  }));
+  $('noplan').hidden = steps.length > 0 || Boolean(turn.planText);
+  const command = app === 'Codex' ? '$provewise:monitor' : '/provewise:monitor';
+  $('noplan').replaceChildren('The AI has not written a plan for this request. To always get one, type ', make('code', { textContent: command }), ' at the start of a session.');
+  $('plandoc').hidden = !turn.planText;
+  $('plantext').textContent = turn.planText;
+}
+
+function drawLog(items) {
+  const log = $('log');
+  const top = log.scrollTop;
+  const before = log.scrollHeight;
+  log.replaceChildren(...items.toReversed().map((item) => {
+    const time = make('time', { textContent: clock(item.at) });
+    if (item.type === 'message') return make('li', { className: 'said' }, time, make('i'), make('p', {}, ...rich(item.text)), make('span'));
+    const bad = item.status === 'failed';
+    const running = item.status === 'running';
+    const state = bad ? 'failed' : running ? 'running' : item.status === 'unknown' ? 'no result' : item.ms >= 1000 ? span(item.ms) : '';
+    return make('li', { className: `${item.kind}${bad ? ' bad' : ''}`, title: item.detail ?? '' }, time, make('i'),
+      make('p', { textContent: `${running ? item.doing : item.did} ${item.target}`.trim() }), make('span', { className: 'ms', textContent: state }));
+  }));
+  if (top > 4) log.scrollTop = top + log.scrollHeight - before; // Keep your place while new steps arrive.
+}
+
+function draw() {
+  const { view, sessions } = data;
+  fill($('session'), [[FOLLOW, `Newest: ${sessions.find((s) => s.id === data.newest)?.title ?? 'none yet'}`], ...sessions.map((s) => [s.id, `${s.title} (${s.project || s.app})`])], $('session').value || FOLLOW);
+  if (!view?.turn) {
+    $('main').hidden = true;
+    return trouble('No recent session found. Start Claude Code or Codex, ask it something, and it will appear here.');
+  }
+  trouble('');
+  $('main').hidden = false;
+  fill($('request'), [[FOLLOW, 'Newest'], ...view.turns.toReversed().map((t) => [t.id, `${clock(t.at)} ${t.prompt}`])], $('request').value || FOLLOW);
+  const { turn } = view;
+  const [style, state, doing] = headline(view, turn.id === view.turns.at(-1).id);
+  $('now').className = `now ${style}`;
+  $('state').textContent = state;
+  if ($('doing').textContent !== doing) $('doing').textContent = doing;
+  document.title = `${doing} (Provewise monitor)`;
+
+  const now = JSON.stringify([data.chosen, turn.id, view.version]);
+  if (now === drawn) return;
+  drawn = now;
+  const actions = turn.items.filter((item) => item.type === 'action');
+  $('asked').textContent = turn.prompt ? `You asked: ${turn.prompt}` : 'The start of this request is too far back to show.';
+  $('sum').replaceChildren(...summary(actions));
+  drawTrace(actions);
+  drawPlan(turn, view.app);
+  drawLog(turn.items);
+  const limit = view.contextLimit ? ` of ${view.contextLimit.toLocaleString('en')}` : '';
+  $('usage').textContent = `${view.app}${view.model ? `, ${view.model}` : ''}. The AI wrote ${turn.output.toLocaleString('en')} tokens for this request. Conversation size: ${view.context.toLocaleString('en')}${limit} tokens.`;
+}
+
+async function update() {
+  if (!key) return trouble('This link is missing its key. Open the full address that the monitor printed in your terminal.');
+  try {
+    const query = new URLSearchParams({ session: $('session').value, request: $('request').value });
+    const response = await fetch(`/api/state?${query}`, { headers: { authorization: `Bearer ${key}` } });
+    if (response.status === 401) return trouble('This page belongs to a monitor that has stopped. Open the newest address from your terminal.');
+    if (!response.ok) throw new Error('read');
+    data = await response.json();
+    draw();
+  } catch (error) {
+    trouble(error.message === 'read' ? 'Could not read this session file. Trying again.' : 'The monitor has stopped. Start it again to continue watching.');
+  }
+  setTimeout(update, document.hidden ? 5000 : 1000);
+}
+
+const redraw = () => { drawn = ''; if (data) draw(); };
+$('session').addEventListener('change', () => { $('request').value = FOLLOW; drawn = ''; });
+$('request').addEventListener('change', () => { drawn = ''; });
+addEventListener('resize', redraw);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redraw);
+update();
+</script>
+</body>
+</html>

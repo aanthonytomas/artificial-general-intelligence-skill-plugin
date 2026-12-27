@@ -36,7 +36,7 @@ Start a new session after installing.
 
 ## Use it
 
-Provewise is designed to start by itself when a task has several steps or could easily go wrong. To make sure it is used, start your message with its name:
+**Start your message with its name.** This is the reliable way to use it:
 
 | Tool | Type this |
 |---|---|
@@ -51,6 +51,39 @@ For example, in Claude Code:
 
 It should measure or read first, and tell you if the database is not the cause.
 
+Provewise can also start by itself when a task could easily go wrong. This is less reliable if you have many other skills installed.
+
+**Get a second opinion.** In Claude Code, ask for the read-only skeptic by name:
+
+```
+Use the provewise:skeptic agent to check whether summary.md matches the contract.
+```
+
+**Continue tomorrow.** Ask Provewise to keep notes, and it saves the goal, the findings and the next step in your project's `.provewise/` folder.
+
+## Watch it work
+
+See the AI's plan, its current step, and what it has read, changed and checked, live in your browser.
+
+![The Provewise monitor showing a running test, a four-step plan and a list of recent steps](docs/monitor.png)
+
+**Without using any AI,** run this in a terminal. It works for every Claude Code and Codex session on your computer:
+
+```
+npx github:aanthonytomas/artificial-general-intelligence-skill-plugin
+```
+
+**Or let the AI open it** and keep a checklist, so that there is always a plan to see. Add your task after the name:
+
+| Tool | Type this |
+|---|---|
+| Claude Code | `/provewise:monitor` |
+| Codex | `$provewise:monitor` |
+
+The page itself never uses AI. Opening it this way and writing the checklist use a little of your plan.
+
+The monitor only reads the session files that Claude Code and Codex already save. It runs on your computer, needs a private key to open, sends nothing out, and stops 10 minutes after you close the page. It hides common kinds of keys and passwords, but look before you share your screen. You need Node.js 22 or later, and Git for the `npx` command.
+
 ## How the AGI-inspired workflow works
 
 1. **Size** the task. Simple ones skip everything below.
@@ -59,7 +92,7 @@ It should measure or read first, and tell you if the database is not the cause.
 4. **Choose** between options when the choice matters.
 5. **Act** in small steps, and ask before anything irreversible.
 6. **Verify** with evidence from outside the model, such as a test or a source.
-7. **Challenge** important results with a separate read-only skeptic.
+7. **Challenge** important results, with a separate read-only skeptic if you ask for it.
 8. **Remember** progress and lessons in your project, if you agree.
 
 | AGI idea | How the skill approaches it | Limit |
@@ -80,6 +113,8 @@ Claude Code:
 /plugin install provewise-repo-growth --marketplace aanthonytomas/artificial-general-intelligence-skill-plugin
 ```
 
+Then type `/provewise-repo-growth:repo-growth` followed by your question.
+
 Codex, after adding the marketplace above:
 
 ```
@@ -88,9 +123,18 @@ codex plugin add provewise-repo-growth@provewise
 
 ## Does it work?
 
-Version 0.1.0 is an early version, and its effect is still being measured. It is compared with **no plugin** and with a **one-sentence prompt** ("Plan first, and check your work before answering"). The results will be published here, including the bad ones.
+**Yes on Claude Haiku. On Claude Sonnet, the tests show no clear gain.** Each version did the same 19 tasks:
 
-See [the 12 test cases, and how to run them without paid credit](plugins/provewise/evals/README.md).
+| Runs passed | No plugin | One-sentence prompt | Provewise |
+|---|---|---|---|
+| Claude Haiku, 3 runs per task | 44 of 57 (77%) | 46 of 57 (81%) | **57 of 57 (100%)** |
+| Claude Sonnet, 1 run per task | 18 of 19 | 18 of 19 | 19 of 19 |
+
+- **Where it helped:** tasks where the answer depends on a file the user did not mention.
+- **What it cost:** on Haiku, 2 to 3 seconds more per task, and about 20% more usage on tasks that were not simple.
+- **What to keep in mind:** these are small tasks written by the makers of Provewise. Codex was not scored.
+
+See [the full results and their limits](tests/RESULTS.md), and [the 19 test cases, and how to run them without paid credit](plugins/provewise/evals/README.md).
 
 ## Update or remove
 
@@ -109,7 +153,7 @@ Provewise is free under the [MIT license](LICENSE). It has no paid version, acco
 It is an AGI-inspired plugin. It adds a structured way of working to the AI model you already use, and does not change the model itself.
 
 **Is it safe to install?**
-It contains only text instructions: no scripts that run by themselves, no hooks and no servers. The `evals` folder holds test files that run only if you start the tests. You can read every file here first.
+The skills are text instructions, and nothing runs by itself. The only program is the optional monitor. It runs when you start it, only reads files, and can be reached only from your own computer. The `evals` folder holds test files that run only if you start the tests. You can read every file here first.
 
 **Is it only for programmers?**
 No. It also covers research, writing and planning.

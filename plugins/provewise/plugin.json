@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "provewise",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Artificial general intelligence (AGI) inspired skill for Claude Code and Codex: plan, work from real evidence, verify the result, and stay honest about what is unknown.",
   "author": {
     "name": "Mark Anthony Tomas",

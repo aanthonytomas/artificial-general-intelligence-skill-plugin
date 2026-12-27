@@ -166,6 +166,9 @@ function checkPackaging() {
   for (const source of [claudeSource, codexSource]) {
     if (!existsSync(join(ROOT, source, 'plugin.json'))) errors.push(`no plugin found at ${source}`);
   }
+  const npx = json(ROOT, 'package.json');
+  if (npx.version !== claude.version) errors.push('package.json and the plugin have a different version');
+  if (!existsSync(join(ROOT, npx.bin))) errors.push(`package.json starts a missing file: ${npx.bin}`);
   if (!skill || skill !== control) errors.push('Provewise and the control must have the same skill description');
   return errors;
 }

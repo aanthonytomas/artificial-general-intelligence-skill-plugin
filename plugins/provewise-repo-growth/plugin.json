@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "provewise-repo-growth",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Audit a GitHub repository and plan how to grow real users, contributors and stars, without spam or invented numbers. Optional add-on for Provewise.",
   "author": {
     "name": "Mark Anthony Tomas",

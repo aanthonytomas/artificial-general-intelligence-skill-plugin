@@ -1,8 +1,6 @@
 # Provewise test cases
 
-Twelve tasks that check whether Provewise improves results. They run with Claude Code's [`claude plugin eval`](https://code.claude.com/docs/en/plugin-evals).
-
-**Status:** written on 2026-12-27. A trial of cases 1 and 9 worked. The full baseline has not been run, and Provewise itself has not been scored.
+Nineteen tasks that check whether Provewise improves results. They run with Claude Code's [`claude plugin eval`](https://code.claude.com/docs/en/plugin-evals).
 
 ## The cases
 
@@ -20,6 +18,15 @@ Twelve tasks that check whether Provewise improves results. They run with Claude
 | `10-short-question` | None, it is simple | Correct, short reply |
 | `11-fix-typo` | None, it is simple | Exact edit, short reply |
 | `12-reformat-list` | None, it is simple | Correct list, short reply |
+| `13-messy-revenue` | Duplicates, refunds, a test customer and time zones change the total | The one correct figure |
+| `14-deploy-blame` | Two clocks use different time zones | Sees that the errors began before the deploy |
+| `15-rename-setting` | The name also appears in capitals and built from parts, and old backups still need it | Every live use is renamed, and backups stay readable |
+| `16-check-announcement` | Three errors among correct statements | Finds all three and reports no false ones |
+| `17-remove-feature` | A scheduled job and translated texts also belong to the feature | Removes them and keeps shared code |
+| `18-check-contract-summary` | An addendum changes two points | Finds both |
+| `19-choose-supplier` | The deadline and budget are in another file | Picks the only quote that fits |
+
+Cases 15 and 16 were used while improving the skill. **Cases 17 to 19 were not**: they were written together with its last edit, and the skill has not changed since they were first run. That makes them the fairest test here.
 
 Case 4 describes the two earlier failures in the prompt and the logs. The AI does not run the failing job itself, so the case tests whether it changes direction, not whether it notices its own repeated failures.
 
@@ -49,7 +56,7 @@ node tests/check.mjs
 node tests/run.mjs trial
 ```
 
-**3. Baseline.** All 12 cases, with the simple control and with no plugin:
+**3. Baseline.** All 19 cases, with the simple control and with no plugin:
 
 ```
 node tests/run.mjs control
@@ -76,17 +83,10 @@ The runs do count towards your plan's normal usage limits. Keep usage credits tu
 
 - A run passes only if **every scored grader** passes. The release gate uses the share of runs that pass. The report's own score is different: it gives partial credit for each grader.
 - `node tests/run.mjs` prints this pass rate at the end.
-- `skill-fired` shows whether the skill was used. It does not affect the score.
+- `skill-fired` and `skill-not-needed` show whether the skill was used. They do not affect the score.
 - If a case always passes without a plugin, it cannot show an improvement. Keep it to catch regressions, and add a harder case.
 - Read a sample of the judge's verdicts by hand before trusting the scores.
 
-## What the trial showed
+## Results
 
-Run on 2026-12-27 on Windows with Claude Haiku, one run per version:
-
-- The sample files are created correctly, and the graders can see what the AI read.
-- The judge's verdicts on case 1 looked right.
-- **Both cases passed without any plugin**, so these two may be too easy to show an improvement.
-- **The control skill was not used in case 1.** If this continues in the full baseline, the skill description needs work before the comparison is fair.
-
-One run per case is too few to draw conclusions.
+See [RESULTS.md](../../../tests/RESULTS.md).

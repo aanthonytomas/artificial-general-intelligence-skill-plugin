@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0 (2026-12-28)
+
+- New: a local page that shows the AI's plan, current step and checks live. The page uses no AI. Start it with `npx` or `/provewise:monitor`
+- [Test results](tests/RESULTS.md) for Claude Haiku and Claude Sonnet, including where Provewise made no clear difference
+- Provewise now starts by itself for tasks that could easily go wrong
+- Looks through the whole project for relevant files, and checks each statement of a text against its source
+- Seven more test cases, 19 in total
+
 ## 0.1.0 (2026-12-27)
 
 First installable version, for Claude Code and Codex.

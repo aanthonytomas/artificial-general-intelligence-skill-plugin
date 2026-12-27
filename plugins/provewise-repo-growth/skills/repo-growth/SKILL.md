@@ -1,6 +1,6 @@
 ---
 name: repo-growth
-description: Audit a GitHub repository and plan how to grow real users, contributors and stars. Use when someone wants more adoption, visibility or contributors for a repository, a better README, a launch plan, or a review of why people do not use the project. Do not use for ordinary code changes.
+description: Load this first, before reading files or answering, whenever the user asks why people do not use, find, star or contribute to a repository, how to get more users, stars or contributors, how to launch or promote a project, or whether a README attracts users. Not for ordinary code changes or fixing a typo in a README.
 license: MIT
 ---
 

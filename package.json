@@ -1,0 +1,15 @@
+{
+  "name": "provewise-monitor",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Local page that shows what Claude Code or Codex is doing. Part of Provewise.",
+  "license": "MIT",
+  "repository": "github:aanthonytomas/artificial-general-intelligence-skill-plugin",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "bin": "plugins/provewise/skills/monitor/scripts/monitor.mjs",
+  "files": ["plugins/provewise/skills/monitor/scripts/"],
+  "scripts": {
+    "test": "node tests/check.mjs && node --test tests/monitor.test.mjs"
+  }
+}

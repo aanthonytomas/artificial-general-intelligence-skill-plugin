@@ -1,7 +1,7 @@
 {
   "name": "provewise-repo-growth",
   "displayName": "Provewise Repo Growth",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Audit a GitHub repository and plan how to grow real users, contributors and stars, without spam or invented numbers. Optional add-on for Provewise.",
   "author": {
     "name": "Mark Anthony Tomas",
