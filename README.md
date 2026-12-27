@@ -2,6 +2,10 @@
 
 **Provewise** is a free, open-source skill inspired by artificial general intelligence (AGI). It makes Claude Code and OpenAI Codex plan, check their work against real evidence, and tell you what they could not confirm.
 
+[![An AI is told that the database makes an export slow. It reads the project, measures, and finds that the database takes 0.42 of 5.06 seconds. After its fix, the export takes 0.61 seconds.](docs/preview.gif)](https://github.com/aanthonytomas/artificial-general-intelligence-skill-plugin/releases/download/v0.2.0/provewise-promo.mp4)
+
+**Videos with sound:** [the short version](https://github.com/aanthonytomas/artificial-general-intelligence-skill-plugin/releases/download/v0.2.0/provewise-promo.mp4) (35 seconds) and [the full demo](https://github.com/aanthonytomas/artificial-general-intelligence-skill-plugin/releases/download/v0.2.0/provewise-demo.mp4) (84 seconds). To try the same task yourself, use the [demo project](demo/slow-export/README.md).
+
 ## Install
 
 ### Claude Code

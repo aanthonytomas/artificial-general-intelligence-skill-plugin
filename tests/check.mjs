@@ -1,7 +1,8 @@
 // Free check of the test cases. Never calls an AI model.
 // Builds each case's sample files, then confirms that its pattern graders accept
 // a correct answer and reject a wrong one. It also confirms that the files used
-// to install Provewise in Claude Code and Codex agree with each other.
+// to install Provewise in Claude Code and Codex agree with each other, and that
+// the demo project works.
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -176,5 +177,19 @@ function checkPackaging() {
 const packaging = checkPackaging();
 problems += packaging.length;
 console.log(`${packaging.length ? 'FAIL' : 'ok  '} packaging${packaging.length ? `: ${packaging.join('; ')}` : ''}`);
-console.log(problems ? `\n${problems} problem(s) found` : `\nAll ${cases.length} cases and the packaging passed the free check`);
+// The demo only makes its point if the CSV step really is slower than the database.
+function checkDemo() {
+  const demo = join(ROOT, 'demo', 'slow-export');
+  const run = (args) => spawnSync(process.execPath, args, { cwd: demo, encoding: 'utf8' });
+  const errors = [];
+  if (run(['--test', 'tests/export.test.js']).status !== 0) errors.push('its tests fail');
+  const [database, csv] = [...run(['measure.js']).stdout.matchAll(/([\d.]+) s$/gm)].map((match) => Number(match[1]));
+  if (!(csv > database)) errors.push(`the CSV step should be the slow one (database ${database} s, CSV ${csv} s)`);
+  return errors;
+}
+
+const demo = checkDemo();
+problems += demo.length;
+console.log(`${demo.length ? 'FAIL' : 'ok  '} demo${demo.length ? `: ${demo.join('; ')}` : ''}`);
+console.log(problems ? `\n${problems} problem(s) found` : `\nAll ${cases.length} cases, the packaging and the demo passed the free check`);
 process.exit(problems ? 1 : 0);

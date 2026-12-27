@@ -7,6 +7,7 @@
 - Provewise now starts by itself for tasks that could easily go wrong
 - Looks through the whole project for relevant files, and checks each statement of a text against its source
 - Seven more test cases, 19 in total
+- A [demo project](demo/slow-export/README.md) to try Provewise on, and two videos
 
 ## 0.1.0 (2026-12-27)
 
